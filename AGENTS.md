@@ -58,7 +58,7 @@ the plugin repo when a format changes.
 - **Repo agents** work in their own repo, on issues in that repo. They message other agents only along
   contract edges (below) and never start agents themselves; if a job needs another agent, they tell the lead.
 - **Darren** keeps what only he can do: testing in game, merging PRs, and deciding what gets built. A merge to
-  the app's `main` deploys it to Heroku through GitHub Actions, so merging is deploying. Ask him only for
+  the app's `main` deploys it to Heroku (its GitHub integration), so merging is deploying. Ask him only for
   those; route everything else through issues and the lead.
 - **Darren may ask a repo agent for something directly.** The agent notes the request on the issue it belongs
   to (or opens one if it's new work) and keeps the board status current. It tells hq only when the work ships,
