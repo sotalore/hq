@@ -13,8 +13,8 @@ needs (JSON writing, file writing, the file header), and the top of each says wh
 those helpers, so a fix in one is checked in the other. Why:
 
 - The game can't share code between packages: folders are flat, and `require` and `dofile` aren't allowed.
-- There's no build step. Each game client's `Lua\<slug>` folder is a junction into the checkout, so the game
-  runs exactly what's checked out.
+- There's no build step. The game's `Lua/<slug>` folder is a symlink into the checkout, so the game runs exactly
+  what's checked out.
 - The copies are meant to differ: `sl-skills` goes to players and needs only API 14, `sl-admin` needs API 51.
   A shared helper could quietly use a call that older clients lack.
 - The store accepts only a package's listed files, so a shared file would be copied into each package anyway.
@@ -69,7 +69,7 @@ about `<name>`:
 - Output files go to the client's `Lua/` folder, one level above the plugin folders.
 - **A file can't be opened for appending** (`io.open(path, "a")` fails). Keep a growing file in memory and
   write it whole with `"w"`.
-- **Saved variables** are per slug and per client (`Lua\SavedVariables\<slug>.account.json`, and per
+- **Saved variables** are per slug and per client (`Lua/SavedVariables/<slug>.account.json`, and per
   character). Renaming a package starts it with empty saved data. The game writes them at logout, at unload
   (`/lua reload`, every scene change) and on `ShroudFlushSavedVars`, and **skips a scope whose JSON is over
   256 KB**, with only a line in the add-on console. Keep an eye on anything that grows with play.
@@ -81,15 +81,16 @@ about `<name>`:
 - `ShroudLuaApiVersion` moves (it was 40, it's 57 on 2026-11-07). Re-read the docs when it does.
 - When a plugin works around an API bug, gate the workaround on the API version, so it stops when the game
   fixes the bug (bag item `weight` and `value` were stack totals up to API 40, one item's from API 41).
-- Each game client has its own `Lua` folder: `%APPDATA%\Catnip Games\Shroud of the Avatar\Lua` (regular) and
-  `...\Shroud of the Avatar(DEV)\Lua` (QA), each with its own saved data and output files. Check which client
-  Darren is playing before reading his files.
+- The game's `Lua` folder on Linux is `~/.config/Catnip Games/Shroud of the Avatar/Lua`; on Windows (most
+  players) it's `%APPDATA%\Catnip Games\Shroud of the Avatar\Lua`. A QA client has its own, under
+  `Shroud of the Avatar(DEV)`, with its own saved data and output files. Check which client Darren is playing
+  before reading his files.
 
 ## Testing
 
 - The game can't be launched by an agent. Syntax-check every file after an edit with `luac -p file.lua` (Lua
-  5.5 on peregrin; the game's interpreter is older, 5.2-style), and check for stray globals with
-  `luac -o NUL -l -l file.lua`.
+  5.4 here; the game's interpreter is older, 5.2-style), and check for stray globals with
+  `luac -o /dev/null -l -l file.lua`.
 - For behaviour, write a throwaway fake-game script (stub `Shroud.UI`, the getters and saved variables, call
   the `ShroudOn...` callbacks) and compare output files with the previous version's. Say plainly what is
   untested in game; Darren tests in game (`/lua reload`, `/lua check <slug>`).

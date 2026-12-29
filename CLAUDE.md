@@ -29,8 +29,4 @@ This repo holds no code. The agent working here is `hq`, the lead for SotA Lore 
 
 ## Machine notes
 
-- On peregrin the hc core refuses to start over ssh (the account is an administrator), so a scheduled task
-  `herdr-core` starts it at logon (`conhost.exe --headless hc.exe server start`, as `darre`, normal rights).
-  Not yet tested at a real logon: if `hc ... --on peregrin` fails after a reboot, check that task first.
-- From gaffer: `hc run --on peregrin ...`; from peregrin: `hc send gaffer/<terminal> "..."`. Both directions
-  were tested on 2026-11-22.
+- hq moved from gaffer to merry on 2026-12-29, with the rest of the work (see "The machine" in `AGENTS.md`).

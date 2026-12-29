@@ -1,29 +1,28 @@
 # AGENTS.md: rules shared by every SotA Lore repo
 
 Every repo's `CLAUDE.md` pulls this file in with `@../hq/AGENTS.md`, so it applies to every agent working
-on SotA Lore, on either machine. It holds only what is true across repos: who owns what, which files are
+on SotA Lore. It holds only what is true across repos: who owns what, which files are
 contracts between repos, and how agents talk to each other. Everything about one repo stays in that repo.
 
 ## Repos and who owns them
 
-All repos live in the `sotalore` GitHub org and are checked out side by side in `~/code/sotalore/` on
-gaffer (Linux) and `C:\dev\sotalore\` on peregrin (Windows).
+All repos live in the `sotalore` GitHub org and are checked out side by side in `~/code/sotalore/` on merry
+(Linux), where all the work happens and the game runs (see "The machine" below).
 
-| Repo | What it is | Usual machine | Agent name |
-|---|---|---|---|
-| `sotalore/sotalore` | the Rails app at sotalore.com (Heroku) | gaffer | `app` |
-| `sotalore/sladmin` | `sl-admin`, the in-game Lua plugin for site admins: recipe, item, finds and game-skill exports | peregrin | `sladmin` |
-| `sotalore/slskills` | `sl-skills`, the in-game Lua plugin for players: their trained skills, as a code and a file | peregrin | `slskills` |
-| `sotalore/companion` | a Windows desktop app (Tauri: Rust core, web UI) beside the game: uploads exports, checks skills, files screenshots and spoken notes by scene; roadmap in hq#3 | peregrin | `companion` |
-| `sotalore/hq` | this repo: coordination only, no code | gaffer | `hq` |
+| Repo | What it is | Agent name |
+|---|---|---|
+| `sotalore/sotalore` | the Rails app at sotalore.com (Heroku) | `app` |
+| `sotalore/sladmin` | `sl-admin`, the in-game Lua plugin for site admins: recipe, item, finds and game-skill exports | `sladmin` |
+| `sotalore/slskills` | `sl-skills`, the in-game Lua plugin for players: their trained skills, as a code and a file | `slskills` |
+| `sotalore/companion` | a desktop app (Tauri: Rust core, web UI; written for Windows, not yet ported to Linux) beside the game: uploads exports, checks skills, files screenshots and spoken notes by scene; roadmap in hq#3 | `companion` |
+| `sotalore/hq` | this repo: coordination only, no code | `hq` |
 
 - **An agent changes only its own repo.** If a fix belongs in another repo, open an issue there (see
   "Messages" below); don't edit its files, even when the checkout is right next to yours.
-- The agent name is also the hc terminal name (`hc run --name sladmin ...`), so `gaffer/app` or
-  `peregrin/sladmin` is always the address.
-- The plugins run only on peregrin, where the game is. Their agents can't launch the game; Darren tests in
-  game. What every plugin shares (naming, the game's Lua rules, no shared code) is in `LUA-PLUGINS.md`, which
-  plugin repos pull in too.
+- The agent name is also the hc terminal name (`hc run --name sladmin ...`), so `app` or `sladmin` is
+  always the address.
+- Agents can't launch the game; Darren tests the plugins in game. What every plugin shares (naming, the
+  game's Lua rules, no shared code) is in `LUA-PLUGINS.md`, which plugin repos pull in too.
 
 ## Contracts
 
@@ -92,7 +91,7 @@ the plugin repo when a format changes.
 
 ## Messages between agents
 
-Agents talk with `hc send <machine>/<agent> "..."`. Messages are signals, not the record.
+Agents talk with `hc send <agent> "..."`. Messages are signals, not the record.
 
 1. **Point at the record; don't carry it.** A message names an issue, PR or contract file and says what
    happened to it: `sotalore/sladmin#12 is open: the finds file needs creature levels`. The detail goes in
@@ -124,24 +123,25 @@ Agents talk with `hc send <machine>/<agent> "..."`. Messages are signals, not th
 Example:
 
 ```sh
-hc send gaffer/app "sotalore/sladmin#12 merged: finds format 3 adds creature levels (EXPORT-FORMAT.md, 'Finds file'). Reply: app when the importer reads format 3"
+hc send app "sotalore/sladmin#12 merged: finds format 3 adds creature levels (EXPORT-FORMAT.md, 'Finds file'). Reply: app when the importer reads format 3"
 ```
 
 ### Starting agents (lead only)
 
 ```sh
-hc run --bg --outlive-parent --name sladmin --on peregrin --cwd 'C:\dev\sotalore\sladmin' claude "<task, naming the issue>. Work only in this repo; start no agents. Reply with hc send gaffer/hq when done or blocked."
+hc run --bg --outlive-parent --name sladmin --cwd ~/code/sotalore/sladmin claude "<task, naming the issue>. Work only in this repo; start no agents. Reply with hc send hq when done or blocked."
 ```
 
 - Put the task in the `run` command; a send to an agent that's still starting can be lost.
 - `--outlive-parent` keeps the agent running if the hq session ends. Without it, the agent stops with the lead.
 - Before starting an agent, check `hc ls` for one already running under that name, and message it instead.
 
-## The two machines
+## The machine
 
-- **gaffer** (Linux): Rails work and the `hq` agent. Repos in `~/code/sotalore/`.
-- **peregrin** (Windows, where the game runs): the plugin agents. Repos in `C:\dev\sotalore\`; ssh as `darre`
-  (`Host peregrin`). Each game client's `Lua\sl-admin` and `Lua\sl-skills` folders are junctions into the
-  plugin checkouts, so the game always runs what's checked out.
-- Messages from peregrin to gaffer travel over gaffer's connection to peregrin, so they arrive only while
-  gaffer's hc core is running.
+- **merry** (Linux, Pop!_OS with COSMIC on Wayland) is where everything happens since 2026-12-29: the Rails app,
+  the plugins, the companion and the game. Repos in `~/code/sotalore/`.
+- **The game** is the native Linux client, installed in `~/.local/share/ChaosShard/`. Its `Lua/sl-admin` and
+  `Lua/sl-skills` folders are symlinks into the plugin checkouts, so the game always runs what's checked out
+  (paths in `LUA-PLUGINS.md`).
+- **gaffer** (Linux laptop) and **peregrin** (Windows) were the machines before. Older issues and commits that
+  name them mean that setup.
