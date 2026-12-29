@@ -140,8 +140,8 @@ hc run --bg --outlive-parent --name sladmin --cwd ~/code/sotalore/sladmin claude
 
 - **merry** (Linux, Pop!_OS with COSMIC on Wayland) is where everything happens since 2026-12-29: the Rails app,
   the plugins, the companion and the game. Repos in `~/code/sotalore/`.
-- **The game** is the native Linux client, installed in `~/.local/share/ChaosShard/`. Its `Lua/sl-admin` and
-  `Lua/sl-skills` folders are symlinks into the plugin checkouts, so the game always runs what's checked out
-  (paths in `LUA-PLUGINS.md`).
+- **The game** is the native Linux client, installed in `~/.local/share/ChaosShard/`. Its `Lua` folder is
+  somewhere else, `~/.config/Catnip Games/Shroud of the Avatar/Lua`; `sl-admin` and `sl-skills` in there are
+  symlinks into the plugin checkouts, so the game always runs what's checked out.
 - **gaffer** (Linux laptop) and **peregrin** (Windows) were the machines before. Older issues and commits that
   name them mean that setup.
