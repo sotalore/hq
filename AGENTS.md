@@ -14,7 +14,7 @@ All repos live in the `sotalore` GitHub org and are checked out side by side in 
 | `sotalore/sotalore` | the Rails app at sotalore.com (Heroku) | `app` |
 | `sotalore/sladmin` | `sl-admin`, the in-game Lua plugin for site admins: recipe, item, finds and game-skill exports | `sladmin` |
 | `sotalore/slskills` | `sl-skills`, the in-game Lua plugin for players: their trained skills, as a code and a file | `slskills` |
-| `sotalore/companion` | a desktop app (Tauri: Rust core, web UI; written for Windows, not yet ported to Linux) beside the game: uploads exports, checks skills, files screenshots and spoken notes by scene; roadmap in hq#3 | `companion` |
+| `sotalore/companion` | a desktop app (Tauri: Rust core, web UI; runs on Linux; first written for Windows) beside the game: uploads exports, checks skills, files screenshots and spoken notes by scene; roadmap in hq#3 | `companion` |
 | `sotalore/hq` | this repo: coordination only, no code | `hq` |
 
 - **An agent changes only its own repo.** If a fix belongs in another repo, open an issue there (see
@@ -125,16 +125,6 @@ Example:
 ```sh
 hc send app "sotalore/sladmin#12 merged: finds format 3 adds creature levels (EXPORT-FORMAT.md, 'Finds file'). Reply: app when the importer reads format 3"
 ```
-
-### Starting agents (lead only)
-
-```sh
-hc run --bg --outlive-parent --name sladmin --cwd ~/code/sotalore/sladmin claude "<task, naming the issue>. Work only in this repo; start no agents. Reply with hc send hq when done or blocked."
-```
-
-- Put the task in the `run` command; a send to an agent that's still starting can be lost.
-- `--outlive-parent` keeps the agent running if the hq session ends. Without it, the agent stops with the lead.
-- Before starting an agent, check `hc ls` for one already running under that name, and message it instead.
 
 ## The machine
 
